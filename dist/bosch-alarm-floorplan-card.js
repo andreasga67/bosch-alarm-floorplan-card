@@ -1,11 +1,12 @@
 /*
  * Bosch Alarm Floorplan Card for Home Assistant
- * Animated floor plan for Bosch Smart Home (SHC) alarm systems: door/window contacts,
+ * Animated floor plan for Bosch Smart Home (SHC) alarm systems (custom:bosch-alarm-floorplan-card)
+ * plus alarm action buttons (custom:bosch-alarm-button-card): door/window contacts,
  * motion detectors with presence, smoke detectors, outdoor siren, camera motion + light,
  * arming countdown, triggered state and presence simulation.
  * https://github.com/andreasga67/bosch-alarm-floorplan-card · MIT License
  */
-const BAFC_VERSION = '1.0.0';
+const BAFC_VERSION = '1.1.0';
 
 /* Fictional demo house – used when the card config has no `floors` */
 const BAFC_DEMO = {
@@ -705,3 +706,72 @@ if (!customElements.get('bosch-alarm-floorplan-card')) customElements.define('bo
 console.info(`%c BOSCH-ALARM-FLOORPLAN-CARD %c v${BAFC_VERSION} `, 'background:#ea0016;color:#fff;font-weight:700', 'background:#2d2d36;color:#fff');
 window.customCards = window.customCards || [];
 window.customCards.push({ type: 'bosch-alarm-floorplan-card', name: 'Bosch Alarm Floorplan Card', description: 'Animated floor plan for Bosch Smart Home alarm systems', preview: true, documentationURL: 'https://github.com/andreasga67/bosch-alarm-floorplan-card' });
+
+/* ------------------------------------------------------------------------------------------
+ * Bosch Alarm Button Card – square action button for alarm profiles, presence simulation
+ * and scenes. Optional confirmation, live status line and highlight while active.
+ * ---------------------------------------------------------------------------------------- */
+class BoschAlarmButtonCard extends HTMLElement {
+  setConfig(c) {
+    if (!c || (!c.toggle_entity && !c.perform_action)) throw new Error('bosch-alarm-button-card: "perform_action" or "toggle_entity" is required');
+    this._c = Object.assign({
+      color: '#18AAD7', text_color: '#fff', icon: 'mdi:shield', name: c.toggle_entity || c.perform_action,
+      confirm: !c.toggle_entity
+    }, c);
+    this._build();
+  }
+  _build() {
+    if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
+    this.shadowRoot.innerHTML = `<style>
+      :host { display: block; container-type: inline-size; }
+      ha-card { aspect-ratio: 1 / 1; box-sizing: border-box; background: var(--bab-bg); color: var(--bab-fg);
+        border: none; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+        padding: clamp(7px, 9cqw, 14px); border-radius: var(--ha-card-border-radius, 16px); user-select: none;
+        transition: transform .1s ease, filter .15s ease, background .25s ease, box-shadow .25s ease; -webkit-tap-highlight-color: transparent; }
+      ha-card:hover { filter: brightness(1.08); }
+      ha-card:active { transform: scale(.97); }
+      ha-card:focus-visible { outline: 3px solid var(--bab-fg); outline-offset: -5px; }
+      ha-card.act { box-shadow: 0 0 0 3px var(--bab-fg) inset, 0 0 18px var(--bab-bg); }
+      ha-icon { --mdc-icon-size: clamp(20px, 30cqw, 36px); color: var(--bab-fg); }
+      .n { font-size: clamp(11px, 13cqw, 15px); font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+      .s { font-size: clamp(9px, 10cqw, 12px); opacity: .85; margin-top: 2px; min-height: 1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    </style>
+    <ha-card tabindex="0" role="button"><ha-icon></ha-icon><div><div class="n"></div><div class="s"></div></div></ha-card>`;
+    const card = this.shadowRoot.querySelector('ha-card');
+    card.addEventListener('click', () => this._tap());
+    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this._tap(); } });
+    this._render();
+  }
+  set hass(h) { this._hass = h; this._render(); }
+  _render() {
+    const r = this.shadowRoot; if (!r) return;
+    const c = this._c, card = r.querySelector('ha-card'), H = this._hass;
+    const te = c.toggle_entity && H && H.states[c.toggle_entity];
+    const se = c.status_entity && H && H.states[c.status_entity];
+    const act = [].concat(c.active_state || []);
+    const on = te ? te.state === 'on' : (!!se && act.includes(se.state));
+    card.classList.toggle('act', !te && on);
+    card.style.setProperty('--bab-bg', on && c.color_on ? c.color_on : c.color);
+    card.style.setProperty('--bab-fg', on && c.text_color_on ? c.text_color_on : c.text_color);
+    card.setAttribute('aria-pressed', String(on));
+    r.querySelector('ha-icon').setAttribute('icon', on && c.icon_on ? c.icon_on : c.icon);
+    r.querySelector('.n').textContent = c.name;
+    const el = r.querySelector('.s'), st = se || te;
+    if (!H || !st || c.show_state === false) { el.textContent = ''; return; }
+    const txt = H.formatEntityState ? H.formatEntityState(st) : st.state;
+    el.textContent = (c.status_label ? c.status_label + ': ' : '') + txt;
+  }
+  _tap() {
+    const c = this._c;
+    const action = c.perform_action
+      ? Object.assign({ action: 'perform-action', perform_action: c.perform_action }, c.target ? { target: c.target } : {}, c.data ? { data: c.data } : {})
+      : { action: 'perform-action', perform_action: 'homeassistant.toggle', target: { entity_id: c.toggle_entity } };
+    const de = ((c.language || (this._hass && this._hass.language) || 'en').slice(0, 2)) === 'de';
+    if (c.confirm) action.confirmation = { text: c.confirm_text || (de ? `„${c.name}“ wirklich ausführen?` : `Really run "${c.name}"?`) };
+    this.dispatchEvent(new CustomEvent('hass-action', { bubbles: true, composed: true, detail: { config: { tap_action: action }, action: 'tap' } }));
+  }
+  getCardSize() { return 2; }
+  getGridOptions() { return { columns: 3, rows: 'auto', min_columns: 2 }; }
+}
+if (!customElements.get('bosch-alarm-button-card')) customElements.define('bosch-alarm-button-card', BoschAlarmButtonCard);
+window.customCards.push({ type: 'bosch-alarm-button-card', name: 'Bosch Alarm Button', description: 'Square button for alarm profiles, presence simulation and scenes with confirmation', documentationURL: 'https://github.com/andreasga67/bosch-alarm-floorplan-card' });
