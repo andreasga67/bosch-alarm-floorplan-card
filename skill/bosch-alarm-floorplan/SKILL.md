@@ -1,11 +1,11 @@
 ---
 name: bosch-alarm-floorplan
-description: Baut für Home Assistant einen animierten Grundriss der Bosch-Smart-Home-Alarmanlage mit der bosch-alarm-floorplan-card. Verwenden, wenn jemand Türen, Fenster, Bewegungs- und Rauchmelder, Sirene oder Bosch-Kameras in einem Grundriss sehen will oder die Karte einrichten, erweitern oder anpassen möchte.
+description: Baut für Home Assistant einen animierten Grundriss der Bosch-Smart-Home-Alarmanlage (bosch-alarm-floorplan-card) und die Alarm-Buttons zum Scharf-/Unscharfschalten (bosch-alarm-button-card). Verwenden, wenn jemand Türen, Fenster, Melder, Sirene oder Bosch-Kameras im Grundriss sehen oder die Alarmanlage per Buttons bedienen will.
 ---
 
 # Bosch Alarm Floorplan
 
-Ziel: eine fertige, gespeicherte Konfiguration der Karte `custom:bosch-alarm-floorplan-card` für das Haus des Nutzers, mit seinen echten Entitäten und einem maßstäblichen Grundriss.
+Ziel: eine fertige, gespeicherte Konfiguration mit der Button-Reihe `custom:bosch-alarm-button-card` und darunter dem Grundriss `custom:bosch-alarm-floorplan-card` für das Haus des Nutzers, mit seinen echten Entitäten und einem maßstäblichen Grundriss. Beide Karten liegen in derselben Ressource.
 
 ## Ablauf
 
@@ -39,14 +39,23 @@ Ziel: eine fertige, gespeicherte Konfiguration der Karte `custom:bosch-alarm-flo
    - Konfiguration nach dem Muster in `examples/demo-haus.yaml` erzeugen und in das gewünschte Dashboard eintragen (eigene Section, `column_span` 2 oder Vollbreite).
    - Nach dem Speichern: Browser-Cache leeren lassen, dann mit Screenshot prüfen, ob Kontur, Räume und Sensoren stimmen.
 
-6. **Feinschliff**
+6. **Alarm-Buttons einbauen** (Vorlage `examples/alarm-buttons.yaml`)
+   - In dieselbe Section wie der Grundriss, darüber, sechs Buttons mit `grid_options: { columns: 4 }` (Section `column_span: 2`).
+   - Bosch-Profile: Vollschutz → `alarm_control_panel.alarm_arm_away`, Teilschutz → `alarm_arm_home`, Individuell → `alarm_arm_custom_bypass`, Alarm aus → `alarm_disarm`, jeweils `target` = Alarm-Entität, `status_entity` = Alarm-Entität, `active_state` = passender Zustand (`armed_away`, `armed_home`, `armed_custom_bypass`, `disarmed`).
+   - Prüfen, welche Profile die Alarm-Entität unterstützt (Attribut `supported_features`), nur diese Buttons anlegen.
+   - Simulation als `toggle_entity: switch.presencesimulationservice` (ohne Rückfrage, `color_on`).
+   - „Alles aus“ oder andere Szenen nur mit vorhandenen Skripten/Szenen des Nutzers belegen, sonst weglassen.
+   - Scharfschalten mit Türschloss (z. B. Nuki abschließen) als eigenes Skript bauen und den Button per `perform_action: script.turn_on` darauf zeigen lassen.
+   - Sicherheitsabfrage (`confirm_text`) für alle Alarm-Buttons beibehalten.
+
+7. **Feinschliff**
    - Dem Nutzer den Bearbeitungsmodus (✎) erklären: Sensoren ziehen, antippen dreht um 45°, „Speichern“ schreibt in die Dashboard-Konfiguration.
    - Optional: Tür-Verlauf (Punkte = Öffnungen der letzten 12 h) und Zoom erklären.
 
 ## Regeln
 
 - **Datenschutz:** Der echte Grundriss mit Melder- und Kamerapositionen ist sicherheitsrelevant. Nie in öffentliche Repositories, Issues oder Screenshots übernehmen. Für Beispiele immer das Demo-Haus verwenden.
-- Keine Alarm-Aktionen zum Testen auslösen (scharf schalten, Sirene). Zustände nur lesen.
+- Keine Alarm-Aktionen zum Testen auslösen (scharf schalten, Sirene). Zustände nur lesen. Die Buttons testet der Nutzer selbst.
 - Entitäts-IDs nie raten. Nur verwenden, was die Suche geliefert hat.
 - Bosch meldet Bewegung lange als „an“. Die Karte zeigt deshalb nur `hold` Sekunden (Standard 5) rot. Bei anderen Herstellern ggf. `hold` erhöhen.
 - Bei Cloud-Polling (Kamera) kommen Licht und Bewegung verzögert an. Push (FCM) in den Optionen der Kamera-Integration empfehlen.
@@ -61,3 +70,5 @@ Ziel: eine fertige, gespeicherte Konfiguration der Karte `custom:bosch-alarm-flo
 | Tür klappt in die falsche Richtung | `side` umdrehen, bei Drehflügeln ggf. `hinge` |
 | Gelber Lichtkegel bleibt an | Licht-Entität meldet verspätet (Polling): Push aktivieren |
 | „Speichern fehlgeschlagen“ | Nutzer ohne Admin-Rechte oder Dashboard im YAML-Modus |
+| Button ohne Wirkung | Profil wird von der Alarm-Entität nicht unterstützt (`supported_features`) oder Aktion falsch geschrieben |
+| Button nicht aktiv markiert | `active_state` passt nicht zum Zustand der `status_entity` |
