@@ -1,0 +1,76 @@
+# Beispielkonfiguration: fiktives Demo-Haus (zwei Geschosse, Garage, Einfahrt, Terrasse, Pool)
+# Einheiten: Zeicheneinheiten, px_per_m = 81 → 1 m = 81 Einheiten.
+# Ohne `floors` zeigt die Karte genau dieses Demo-Haus.
+type: custom:bosch-alarm-floorplan-card
+title: Demo-Haus
+alarm_entity: alarm_control_panel.bosch_alarm        # optional, sonst erste alarm_control_panel-Entität
+sim_entity: switch.presencesimulationservice          # optional, Bosch-Anwesenheitssimulation
+language: de                                          # optional: de | en, sonst HA-Sprache
+px_per_m: 81
+exit_delay: 30                                        # Fallback-Countdown in s, falls keine Restzeit gemeldet wird
+viewbox: [-120, -420, 2200, 3000]                     # Ausschnitt Desktop [x, y, Breite, Höhe]
+viewbox_mobile: [180, -420, 1860, 3100]               # Ausschnitt unter 700 px Breite
+
+floors:
+  - name: ERDGESCHOSS
+    offset: 0                                         # vertikaler Versatz des Geschosses
+    label: [-100, 150]
+    label_mobile: [200, 150]
+    outline: [[300, 200], [1500, 200], [1500, 1000], [300, 1000]]
+    rooms:                                            # [Name, x1, y1, x2, y2]
+      - [Küche, 300, 200, 700, 560]
+      - [Essen, 300, 560, 700, 1000]
+      - [Diele, 700, 200, 1000, 600]
+      - [Büro, 1000, 200, 1500, 600]
+      - [Wohnen, 700, 600, 1500, 1000]
+    areas:                                            # kind: ext | pool | void | garage
+      - { kind: ext, rect: [300, 1010, 1200, 170], label: TERRASSE }
+      - { kind: ext, rect: [1040, -400, 500, 590], label: EINFAHRT }
+      - { kind: garage, path: "M1560 -400 H1960 V190 H1560 Z", label: Garage, label_pos: [1810, -330] }
+      - { kind: pool, rect: [-80, 1200, 760, 240], label: POOL }
+    stairs:
+      - { rect: [740, 420, 240, 120], steps: 8 }
+  - name: OBERGESCHOSS
+    offset: 1500
+    label: [-100, 150]
+    label_mobile: [200, 150]
+    outline: [[300, 200], [1500, 200], [1500, 1000], [300, 1000]]
+    rooms:
+      - [Kind 1, 300, 200, 700, 600]
+      - [Kind 2, 300, 600, 700, 1000]
+      - [Flur, 700, 200, 1000, 600]
+      - [Bad, 1000, 200, 1500, 520]
+      - [Schlafen, 700, 600, 1500, 1000]
+    stairs:
+      - { rect: [740, 420, 240, 120], steps: 8 }
+
+# Türen und Fenster: Koordinaten absolut (Geschoss-Offset bereits eingerechnet)
+doors:
+  - { entity: binary_sensor.haustur, name: Haustür, x1: 790, y1: 200, x2: 900, y2: 200, hinge: 1, side: 1 }
+  - { entity: binary_sensor.terrassentur, name: Terrassentür, x1: 950, y1: 1000, x2: 1200, y2: 1000, slide: true, side: 1 }
+  - { entity: cover.garagentor, name: Garagentor, x1: 1560, y1: -330, x2: 1560, y2: 120, tilt: true, side: 1, open_state: open }
+  - { entity: binary_sensor.fenster_buro, name: Fenster Büro, x1: 1500, y1: 300, x2: 1500, y2: 460, side: -1, lside: 1 }
+  - { entity: binary_sensor.fenster_kind_1, name: Fenster Kind 1, x1: 300, y1: 1800, x2: 300, y2: 1960, side: 1, lside: -1 }
+
+motion:
+  - { entity: binary_sensor.bewegungsmelder_diele, presence: binary_sensor.bewegungsmelder_diele_prasenz, name: Diele, x: 980, y: 230, dir: 135, range: 6 }
+  - { entity: binary_sensor.bewegungsmelder_wohnen, presence: binary_sensor.bewegungsmelder_wohnen_prasenz, name: Wohnen, x: 1480, y: 980, dir: 225, range: 9 }
+  - entity: binary_sensor.bosch_einfahrt_bewegung      # Eyes Außenkamera II
+    light: light.bosch_einfahrt_frontlicht             # gelber Lichtkegel, solange das Licht an ist
+    name: Kamera
+    x: 1550
+    y: 170
+    dir: 225                                           # Blickrichtung in Grad (0 = rechts, 90 = unten)
+    fov: 110                                           # Öffnungswinkel
+    range: 8                                           # Reichweite in m
+    lrange: 6                                          # Länge des Lichtkegels in m
+
+smoke:
+  - { entity: binary_sensor.rauchwarnmelder_eg, name: Rauch EG, x: 500, y: 380 }
+  - { entity: binary_sensor.rauchwarnmelder_og, name: Rauch OG, x: 850, y: 1880 }
+  - entity: binary_sensor.aussensirene_akustischer_alarm
+    also: [binary_sensor.aussensirene_visueller_alarm]
+    kind: siren
+    name: Sirene
+    x: 1450
+    y: 130
