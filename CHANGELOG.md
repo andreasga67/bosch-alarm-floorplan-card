@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 – 2026-12-16
+- Neue Karte `custom:bosch-alarm-button-card` in derselben Datei: Buttons für Vollschutz, Teilschutz, Individuell, Alarm aus, Anwesenheitssimulation und eigene Szenen.
+- Sicherheitsabfrage, Statuszeile, aktiver Rahmen über `active_state`, Umschalter mit eigener Farbe/Symbol (`toggle_entity`, `color_on`, `icon_on`).
+- Beispiel `examples/alarm-buttons.yaml`, Animation `docs/buttons.gif`.
+
 ## 1.0.0 – 2026-12-16
 - Erste öffentliche Version.
 - Geschosse, Räume, Außenflächen und Treppen frei konfigurierbar (`floors`).
