@@ -1,0 +1,77 @@
+# Alarm-Buttons für Bosch Smart Home: eine Reihe mit 6 Buttons (Sections-Ansicht, column_span 2 → 24 Spalten)
+# Entitäten anpassen: alarm_control_panel.* der Bosch-Alarmanlage, Simulation und eigenes "Alles aus"-Skript.
+type: grid
+column_span: 2
+cards:
+  - type: heading
+    heading: Alarm & Anwesenheit
+    icon: mdi:shield-lock
+    badges:
+      - { type: entity, entity: alarm_control_panel.bosch_alarm, show_state: true }
+
+  - type: custom:bosch-alarm-button-card
+    name: Vollschutz
+    icon: mdi:shield-lock
+    color: "#C62828"
+    status_entity: alarm_control_panel.bosch_alarm
+    active_state: armed_away              # Rahmen, solange dieses Profil aktiv ist
+    perform_action: alarm_control_panel.alarm_arm_away
+    target: { entity_id: alarm_control_panel.bosch_alarm }
+    confirm_text: Vollschutz (Abwesenheit) scharf schalten?
+    grid_options: { columns: 4 }
+
+  - type: custom:bosch-alarm-button-card
+    name: Teilschutz
+    icon: mdi:shield-home
+    color: "#E65100"
+    status_entity: alarm_control_panel.bosch_alarm
+    active_state: armed_home
+    perform_action: alarm_control_panel.alarm_arm_home
+    target: { entity_id: alarm_control_panel.bosch_alarm }
+    confirm_text: Teilschutz (zuhause) scharf schalten?
+    grid_options: { columns: 4 }
+
+  - type: custom:bosch-alarm-button-card
+    name: Individuell
+    icon: mdi:shield-account
+    color: "#18AAD7"
+    status_entity: alarm_control_panel.bosch_alarm
+    active_state: armed_custom_bypass
+    perform_action: alarm_control_panel.alarm_arm_custom_bypass
+    target: { entity_id: alarm_control_panel.bosch_alarm }
+    confirm_text: Individuelles Profil scharf schalten?
+    grid_options: { columns: 4 }
+
+  - type: custom:bosch-alarm-button-card
+    name: Alarm aus
+    icon: mdi:shield-off
+    color: "#2D2D36"
+    status_entity: alarm_control_panel.bosch_alarm
+    active_state: disarmed
+    perform_action: alarm_control_panel.alarm_disarm
+    target: { entity_id: alarm_control_panel.bosch_alarm }
+    confirm_text: Alarmanlage wirklich unscharf schalten?
+    grid_options: { columns: 4 }
+
+  - type: custom:bosch-alarm-button-card
+    name: Simulation
+    icon: mdi:home-clock-outline
+    icon_on: mdi:home-clock
+    color: "#FFF2B3"
+    color_on: "#F9B200"
+    text_color: "#2D2D36"
+    text_color_on: "#2D2D36"
+    toggle_entity: switch.presencesimulationservice   # Umschalter, ohne Rückfrage
+    grid_options: { columns: 4 }
+
+  - type: custom:bosch-alarm-button-card
+    name: Alles aus
+    icon: mdi:lightbulb-group-off
+    color: "#2D2D36"
+    confirm: false
+    perform_action: script.turn_on
+    target: { entity_id: script.alles_aus }           # eigenes Skript oder Szene
+    grid_options: { columns: 4 }
+
+  # Direkt darunter der Grundriss (siehe demo-haus.yaml)
+  - type: custom:bosch-alarm-floorplan-card
