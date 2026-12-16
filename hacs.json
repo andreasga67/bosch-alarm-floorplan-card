@@ -1,0 +1,7 @@
+{
+  "name": "Bosch Alarm Floorplan Card",
+  "filename": "bosch-alarm-floorplan-card.js",
+  "content_in_root": false,
+  "render_readme": true,
+  "homeassistant": "2025.1.0"
+}
