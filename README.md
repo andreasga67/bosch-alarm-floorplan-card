@@ -12,6 +12,15 @@ Eine reine JavaScript-Karte ohne Abhängigkeiten, für Desktop und Handy optimie
 |---|---|
 | ![Alarm-Animation](docs/alarm.gif) | ![Live-Animation](docs/live.gif) |
 
+<details>
+<summary>Screenshots Desktop und Handy</summary>
+
+| Desktop | Handy |
+|---|---|
+| <img src="docs/screenshot-desktop.png" width="520" alt="Desktop-Ansicht"> | <img src="docs/screenshot-mobile.png" width="260" alt="Handy-Ansicht"> |
+
+</details>
+
 > Alle Screenshots zeigen ein **fiktives Demo-Haus**. Veröffentliche den Grundriss deines echten Hauses nicht: Lage von Türen, Meldern und Kameras ist sicherheitsrelevant.
 
 ---
