@@ -4,6 +4,8 @@
 ![Version](https://img.shields.io/badge/version-1.1.0-blue)
 ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green)
 
+🇬🇧 [English version](README_en.md)
+
 Animierter Grundriss für **Home Assistant** mit der **Bosch Smart Home Alarmanlage**. Die Karte zeigt Türen, Fenster, Bewegungsmelder, Rauchmelder, Sirene und Kameras live im Grundriss. Sie visualisiert den Zustand der Alarmanlage: Countdown beim Scharfschalten, Scharf-Rahmen, Eingangsverzögerung, Auslösung und Anwesenheitssimulation.
 
 Dazu gehören **Alarm-Buttons** zum Scharf- und Unscharfschalten der Bosch-Profile, für die Anwesenheitssimulation und eigene Szenen. Beide Karten stecken in einer JavaScript-Datei ohne Abhängigkeiten, für Desktop und Handy optimiert. Dazu gibt es einen **Claude-Skill**, der den Grundriss für ein beliebiges Haus aufbaut ([`skill/`](skill/bosch-alarm-floorplan/SKILL.md)).
@@ -79,7 +81,7 @@ Im Einsatz getestet mit Smart Home Controller II, Tür-/Fensterkontakt II, Beweg
 ### Manuell
 
 1. [`dist/bosch-alarm-floorplan-card.js`](dist/bosch-alarm-floorplan-card.js) nach `/config/www/` kopieren
-2. *Einstellungen → Dashboards → ⋮ → Ressourcen*: `/local/bosch-alarm-floorplan-card.js?v=1.0.0`, Typ **JavaScript-Modul**
+2. *Einstellungen → Dashboards → ⋮ → Ressourcen*: `/local/bosch-alarm-floorplan-card.js?v=1.1.0`, Typ **JavaScript-Modul**
 3. Browser-Cache leeren
 
 ### Schnelltest
